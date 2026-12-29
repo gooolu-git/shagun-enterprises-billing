@@ -56,6 +56,7 @@
       <div v-else-if="sale" class="bg-white rounded-xl border border-neutral-200 p-4 sm:p-6 shadow-md print:shadow-none print:border-none print:p-0 print:m-0 print:rounded-none">
         <InvoicePrint
           :sale="sale"
+          :sales="salesList"
           :customer="sale.customers"
           :baseUrl="currentBaseUrl"
         />
@@ -80,6 +81,7 @@ const route = useRoute()
 const router = useRouter()
 
 const sale = ref(null)
+const salesList = ref([])
 const loading = ref(true)
 const error = ref(null)
 
@@ -118,6 +120,24 @@ onMounted(async () => {
       throw fetchError
     }
 
+    let billQuery = supabase
+      .from('sales')
+      .select('*')
+      .order('created_at', { ascending: true })
+
+    if (data.invoice_id) {
+      billQuery = billQuery.eq('invoice_id', data.invoice_id)
+    } else {
+      billQuery = billQuery
+        .eq('customer_id', data.customer_id)
+        .eq('sale_date', data.sale_date)
+        .eq('status', data.status)
+    }
+
+    const { data: billItems, error: billError } = await billQuery
+    if (billError) throw billError
+
+    salesList.value = billItems && billItems.length > 0 ? billItems : [data]
     sale.value = data
 
     if (route.query.print === 'true') {

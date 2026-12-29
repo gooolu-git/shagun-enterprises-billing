@@ -48,11 +48,11 @@
             Tax Invoice
           </span>
           <p class="text-xs font-mono text-neutral-500 mt-2 flex items-center justify-end gap-1">
-            Inv: {{ sale?.id ? sale.id.slice(0, 8).toUpperCase() : 'N/A' }}
+            Inv: {{ (primarySale?.invoice_id || primarySale?.id) ? (primarySale.invoice_id || primarySale.id).slice(0, 8).toUpperCase() : 'N/A' }}
           </p>
           <p class="text-xs text-neutral-600 mt-0.5 flex items-center justify-end gap-1">
             <font-awesome-icon icon="fa-regular fa-calendar" class="text-neutral-400" />
-            Date: {{ sale?.sale_date || new Date().toISOString().split('T')[0] }}
+            Date: {{ primarySale?.sale_date || new Date().toISOString().split('T')[0] }}
           </p>
         </div>
       </div>
@@ -118,11 +118,11 @@
           </tr>
         </thead>
         <tbody class="divide-y divide-neutral-100">
-          <tr v-if="sale">
-            <td class="py-3 px-3 font-semibold text-neutral-900">{{ sale?.item_name || 'Item' }}</td>
-            <td class="py-3 px-3 text-xs capitalize text-neutral-500">{{ (sale?.item_category || 'other').replace('_', ' ') }}</td>
-            <td class="py-3 px-3 text-xs font-mono text-neutral-600">{{ sale?.imei_or_serial_no || '-' }}</td>
-            <td class="py-3 px-3 text-right font-bold text-neutral-900">₹{{ Number(sale?.price || 0).toLocaleString('en-IN') }}</td>
+          <tr v-for="item in itemsList" :key="item.id">
+            <td class="py-3 px-3 font-semibold text-neutral-900">{{ item?.item_name || 'Item' }}</td>
+            <td class="py-3 px-3 text-xs capitalize text-neutral-500">{{ (item?.item_category || 'other').replace('_', ' ') }}</td>
+            <td class="py-3 px-3 text-xs font-mono text-neutral-600">{{ item?.imei_or_serial_no || '-' }}</td>
+            <td class="py-3 px-3 text-right font-bold text-neutral-900">₹{{ Number(item?.price || 0).toLocaleString('en-IN') }}</td>
           </tr>
         </tbody>
       </table>
@@ -135,14 +135,14 @@
               <font-awesome-icon icon="fa-solid fa-calculator" class="text-neutral-400 text-xs" />
               Total Price:
             </span>
-            <span class="font-semibold text-neutral-900">₹{{ Number(sale?.price || 0).toLocaleString('en-IN') }}</span>
+            <span class="font-semibold text-neutral-900">₹{{ totalPrice.toLocaleString('en-IN') }}</span>
           </div>
           <div class="flex justify-between text-emerald-600">
             <span class="flex items-center gap-1.5">
               <font-awesome-icon icon="fa-solid fa-circle-check" class="text-emerald-500 text-xs" />
               Amount Paid:
             </span>
-            <span class="font-semibold">₹{{ Number(sale?.paid_amount || 0).toLocaleString('en-IN') }}</span>
+            <span class="font-semibold">₹{{ totalPaid.toLocaleString('en-IN') }}</span>
           </div>
 
           <!-- Payment Mode Field -->
@@ -158,11 +158,11 @@
 
           <div class="flex justify-between text-neutral-900 font-bold border-t border-neutral-200 pt-2 text-base">
             <span class="flex items-center gap-1.5">
-              <font-awesome-icon icon="fa-solid fa-wallet" class="text-xs" :class="(sale?.remaining_amount || 0) > 0 ? 'text-amber-600' : 'text-emerald-600'" />
+              <font-awesome-icon icon="fa-solid fa-wallet" class="text-xs" :class="totalRemaining > 0 ? 'text-amber-600' : 'text-emerald-600'" />
               Remaining Due:
             </span>
-            <span :class="(sale?.remaining_amount || 0) > 0 ? 'text-amber-600' : 'text-emerald-600'">
-              ₹{{ Number(sale?.remaining_amount || 0).toLocaleString('en-IN') }}
+            <span :class="totalRemaining > 0 ? 'text-amber-600' : 'text-emerald-600'">
+              ₹{{ totalRemaining.toLocaleString('en-IN') }}
             </span>
           </div>
         </div>
@@ -191,26 +191,45 @@ import { supabase } from '@/lib/supabase'
 
 const props = defineProps({
   sale: { type: Object, required: true },
+  sales: { type: Array, default: () => [] },
   customer: { type: Object, required: true },
   baseUrl: { type: String, default: 'http://shagun-enterprises-billing:5173' }
 })
 
+const itemsList = computed(() => {
+  if (props.sales && props.sales.length > 0) return props.sales
+  return props.sale ? [props.sale] : []
+})
+
+const primarySale = computed(() => itemsList.value[0] || props.sale)
+
+const totalPrice = computed(() =>
+  itemsList.value.reduce((sum, item) => sum + Number(item?.price || 0), 0)
+)
+const totalPaid = computed(() =>
+  itemsList.value.reduce((sum, item) => sum + Number(item?.paid_amount || 0), 0)
+)
+const totalRemaining = computed(() =>
+  itemsList.value.reduce((sum, item) => sum + Number(item?.remaining_amount ?? Math.max(0, Number(item?.price || 0) - Number(item?.paid_amount || 0))), 0)
+)
+
 const qrCanvas = ref(null)
 const fetchedPaymentMethod = ref(null)
 
-// Fetch payment method from the payments table linked via sale_id
+// Fetch payment method(s) from the payments table linked via sale_id
 async function fetchPaymentMethod() {
-  if (!props.sale?.id) return
+  const saleIds = itemsList.value.map(item => item?.id).filter(Boolean)
+  if (saleIds.length === 0) return
   try {
     const { data, error } = await supabase
       .from('payments')
       .select('payment_method')
-      .eq('sale_id', props.sale.id)
+      .in('sale_id', saleIds)
       .order('created_at', { ascending: false })
-      .limit(1)
 
     if (!error && data && data.length > 0) {
-      fetchedPaymentMethod.value = data[0].payment_method
+      const uniqueMethods = [...new Set(data.map(p => p.payment_method).filter(Boolean))]
+      fetchedPaymentMethod.value = uniqueMethods.join(' / ')
     }
   } catch (err) {
     console.error('Error fetching payment method from DB:', err)
@@ -219,14 +238,15 @@ async function fetchPaymentMethod() {
 
 // Compute the final payment method string to show
 const displayPaymentMethod = computed(() => {
-  return props.sale?.payment_method || props.sale?.payment_mode || fetchedPaymentMethod.value || 'cash'
+  return primarySale.value?.payment_method || primarySale.value?.payment_mode || fetchedPaymentMethod.value || 'cash'
 })
 
 async function generateQRCode() {
   await nextTick()
-  if (!props.sale?.id || !qrCanvas.value) return
+  const qrSaleId = primarySale.value?.id || props.sale?.id
+  if (!qrSaleId || !qrCanvas.value) return
 
-  const verifyUrl = `${props.baseUrl}/verify-sale/${props.sale.id}`
+  const verifyUrl = `${props.baseUrl}/verify-sale/${qrSaleId}`
 
   QRCode.toCanvas(
     qrCanvas.value,
@@ -255,7 +275,7 @@ onMounted(() => {
 })
 
 watch(
-  () => props.sale,
+  [() => props.sale, () => props.sales],
   () => {
     generateQRCode()
     fetchPaymentMethod()

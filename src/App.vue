@@ -3,7 +3,7 @@
     <Navbar v-if="session" :session="session" @signOut="signOut" />
 
     <!-- Added pb-24 to ensure content doesn't get hidden behind the floating mobile dock -->
-    <main class="mx-auto max-w-5xl px-4 sm:px-6 py-8 flex-1 pb-24">
+    <main class="w-full mx-auto max-w-5xl px-4 sm:px-6 py-8 flex-1 pb-24">
       <router-view />
     </main>
 

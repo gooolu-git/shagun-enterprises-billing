@@ -538,9 +538,11 @@ async function handleSave() {
     if (custError) throw custError
     createdCustomerId = customer.id
 
-    // 2. Insert Sales Items
+    // 2. Insert Sales Items (all items in this bill share one invoice_id)
+    const invoiceId = crypto.randomUUID()
     const salesPayload = items.value.map(item => ({
       customer_id: createdCustomerId,
+      invoice_id: invoiceId,
       item_name: item.item_name,
       item_category: item.item_category,
       imei_or_serial_no: item.imei_or_serial_no || null,
