@@ -148,6 +148,16 @@
                       <font-awesome-icon icon="fa-solid fa-arrow-right" class="text-neutral-400" />
                     </router-link>
 
+                    <router-link
+                      v-if="customer.sales && customer.sales.length > 0"
+                      :to="{ name: 'edit-sale', params: { id: customer.sales[0].id } }"
+                      class="p-2 bg-blue-50 text-blue-700 hover:bg-blue-100 rounded-lg transition-colors text-xs font-semibold flex items-center gap-1"
+                      title="Edit Bill"
+                    >
+                      <font-awesome-icon icon="fa-solid fa-pen-to-square" />
+                      <span>Edit</span>
+                    </router-link>
+
                     <button
                       @click="deleteCustomerData(customer)"
                       :disabled="deletingId === customer.id"
@@ -215,13 +225,22 @@
           </div>
 
           <!-- Actions Bar -->
-          <div class="grid grid-cols-2 gap-2 pt-0.5 w-full box-border">
+          <div class="grid gap-2 pt-0.5 w-full box-border" :class="customer.sales && customer.sales.length > 0 ? 'grid-cols-3' : 'grid-cols-2'">
             <router-link
               :to="`/customers/${customer.id}`"
               class="w-full py-1.5 bg-neutral-900 text-white hover:bg-neutral-800 rounded-lg font-bold text-[11px] flex items-center justify-center gap-1 transition-colors"
             >
               <span>View Profile</span>
               <font-awesome-icon icon="fa-solid fa-arrow-right" class="text-neutral-400 text-[10px]" />
+            </router-link>
+
+            <router-link
+              v-if="customer.sales && customer.sales.length > 0"
+              :to="{ name: 'edit-sale', params: { id: customer.sales[0].id } }"
+              class="w-full py-1.5 bg-blue-50 text-blue-700 hover:bg-blue-100 rounded-lg font-bold text-[11px] flex items-center justify-center gap-1 border border-blue-200 transition-colors"
+            >
+              <font-awesome-icon icon="fa-solid fa-pen-to-square" class="text-[10px]" />
+              <span>Edit</span>
             </router-link>
 
             <button
@@ -247,6 +266,9 @@ import { ref, computed, onMounted } from 'vue'
 import { supabase } from '@/lib/supabase'
 import { Style, Avatar } from '@dicebear/core'
 import avataaars from '@dicebear/styles/avataaars.json' with { type: 'json' }
+import { useToast } from '@/composables/useToast'
+
+const toast = useToast()
 
 const style = new Style(avataaars)
 const activeMode = ref('all') // 'all' | 'date'
@@ -354,8 +376,9 @@ async function deleteCustomerData(customer) {
     if (customerDeleteError) throw customerDeleteError
 
     customers.value = customers.value.filter(c => c.id !== customer.id)
+    toast.success(`Deleted "${customer.name}" and associated records.`)
   } catch (err) {
-    alert('Failed to delete customer data: ' + err.message)
+    toast.error('Failed to delete customer data: ' + err.message)
   } finally {
     deletingId.value = null
   }

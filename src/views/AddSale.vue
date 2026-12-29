@@ -382,8 +382,10 @@ import { reactive, ref, computed, nextTick, onBeforeUnmount } from 'vue'
 import { useRouter } from 'vue-router'
 import { supabase } from '@/lib/supabase'
 import { Html5Qrcode } from 'html5-qrcode'
+import { useToast } from '@/composables/useToast'
 
 const router = useRouter()
+const toast = useToast()
 
 const loading = ref(false)
 const showScannerModal = ref(false)
@@ -588,6 +590,7 @@ async function handleSave() {
     }
 
     const primarySaleId = createdSaleIds[0]
+    toast.success('Bill created successfully!')
     router.push({
       name: 'verify-sale',
       params: { id: primarySaleId },
@@ -606,9 +609,9 @@ async function handleSave() {
     }
 
     if (err.code === '23505') {
-      alert('Error: This IMEI/Serial number is already active in the system. Changes rolled back.')
+      toast.error('This IMEI/Serial number is already active in the system. Changes rolled back.')
     } else {
-      alert('Database Error (Rolled back successfully): ' + (err.message || err))
+      toast.error('Database Error (Rolled back): ' + (err.message || err))
     }
   } finally {
     loading.value = false

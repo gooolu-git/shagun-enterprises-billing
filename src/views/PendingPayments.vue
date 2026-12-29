@@ -330,6 +330,9 @@ import { ref, computed, onMounted } from 'vue'
 import { supabase } from '@/lib/supabase'
 import { Style, Avatar } from '@dicebear/core'
 import avataaars from '@dicebear/styles/avataaars.json' with { type: 'json' }
+import { useToast } from '@/composables/useToast'
+
+const toast = useToast()
 
 const loading = ref(true)
 const ledger = ref([])
@@ -507,10 +510,11 @@ async function submitPayment() {
 
     if (error) throw error
 
+    toast.success('Payment recorded successfully!')
     activePaymentItem.value = null
     await fetchLedgerData()
   } catch (err) {
-    alert('Payment registration failed: ' + err.message)
+    toast.error('Payment registration failed: ' + err.message)
   } finally {
     submittingPayment.value = false
   }

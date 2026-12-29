@@ -15,6 +15,15 @@
         </button>
 
         <div class="flex items-center gap-2">
+          <router-link
+            v-if="hasSession && sale"
+            :to="{ name: 'edit-sale', params: { id: sale.id } }"
+            class="px-3 sm:px-4 py-2 border border-neutral-200 bg-white text-neutral-800 text-xs sm:text-sm font-semibold rounded-lg hover:bg-neutral-50 transition-colors flex items-center gap-1.5 cursor-pointer shadow-xs"
+          >
+            <font-awesome-icon icon="fa-solid fa-pen-to-square" class="w-3.5 h-3.5" />
+            Edit Bill
+          </router-link>
+
           <button
             @click="triggerPrint"
             class="px-3 sm:px-4 py-2 bg-black text-white text-xs sm:text-sm font-bold rounded-lg hover:bg-neutral-800 transition-colors flex items-center gap-1.5 cursor-pointer shadow-sm"
@@ -82,6 +91,7 @@ const router = useRouter()
 
 const sale = ref(null)
 const salesList = ref([])
+const hasSession = ref(false)
 const loading = ref(true)
 const error = ref(null)
 
@@ -98,6 +108,9 @@ function goBack() {
 }
 
 onMounted(async () => {
+  const { data: sessionData } = await supabase.auth.getSession()
+  hasSession.value = !!sessionData?.session
+
   const saleId = route.params.id
 
   if (!saleId) {

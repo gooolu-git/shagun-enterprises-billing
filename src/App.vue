@@ -12,6 +12,7 @@
 
     <ReloadPrompt />
     <InstallPrompt />
+    <ToastContainer />
   </div>
 </template>
 
@@ -23,6 +24,7 @@ import Navbar from '@/components/Navbar.vue'
 import MobileDock from '@/components/MobileDock.vue'
 import ReloadPrompt from '@/components/ReloadPrompt.vue'
 import InstallPrompt from '@/components/InstallPrompt.vue'
+import ToastContainer from '@/components/ToastContainer.vue'
 
 const router = useRouter()
 const session = ref(null)

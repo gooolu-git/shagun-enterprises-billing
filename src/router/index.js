@@ -17,6 +17,12 @@ const router = createRouter({
       meta: { requiresAuth: true },
     },
     {
+      path: '/edit-sale/:id',
+      name: 'edit-sale',
+      component: () => import('@/views/EditSale.vue'),
+      meta: { requiresAuth: true },
+    },
+    {
       path: '/pending-payments',
       name: 'pending-payments',
       component: () => import('@/views/PendingPayments.vue'),
