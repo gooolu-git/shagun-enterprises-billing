@@ -17,45 +17,8 @@
           </div>
         </router-link>
 
-        <!-- Navigation & User Profile -->
+        <!-- User Profile -->
         <div class="flex items-center gap-2">
-          <!-- Route Navigation -->
-          <nav class="hidden md:flex items-center gap-1">
-            <router-link
-              to="/"
-              class="inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium text-neutral-600 transition-colors hover:bg-neutral-100 hover:text-neutral-900"
-              active-class="!bg-neutral-100 !text-neutral-900 shadow-2xs font-semibold"
-            >
-              <span>Dashboard</span>
-            </router-link>
-
-            <router-link
-              to="/customers"
-              class="inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium text-neutral-600 transition-colors hover:bg-neutral-100 hover:text-neutral-900"
-              active-class="!bg-neutral-100 !text-neutral-900 shadow-2xs font-semibold"
-            >
-              <span>Sales</span>
-            </router-link>
-
-            <!-- Pending Dues Link -->
-            <router-link
-              to="/pending-payments"
-              class="inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium text-neutral-600 transition-colors hover:bg-neutral-100 hover:text-neutral-900"
-              active-class="!bg-amber-100/70 !text-amber-900 shadow-2xs font-semibold"
-            >
-              <span>Pending Dues</span>
-              <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
-            </router-link>
-
-            <router-link
-              to="/analytics"
-              class="inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium text-neutral-600 transition-colors hover:bg-neutral-100 hover:text-neutral-900"
-              active-class="!bg-neutral-100 !text-neutral-900 shadow-2xs font-semibold"
-            >
-              <span>Analytics</span>
-            </router-link>
-          </nav>
-
           <!-- User Profile Dropdown Menu -->
           <div class="relative" ref="dropdownRef">
             <button

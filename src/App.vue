@@ -7,7 +7,7 @@
       <router-view />
     </main>
 
-    <!-- Levitating macOS/VisionOS Mobile Dock (Visible on mobile screens only via md:hidden) -->
+    <!-- Levitating macOS/VisionOS Bottom Dock (Visible on all screens) -->
     <MobileDock v-if="session" />
 
     <ReloadPrompt />

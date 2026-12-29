@@ -1,8 +1,8 @@
 <template>
-  <!-- Levitating Minimalist Mobile Bottom Dock (Visible on Mobile Only) -->
-  <div class="fixed bottom-0 left-0 right-0 z-50 w-full pointer-events-none md:hidden pb-[calc(0.5rem+env(safe-area-inset-bottom))] px-3">
+  <!-- Levitating Minimalist Bottom Dock (Visible on all screen sizes, flush with bottom edge) -->
+  <div class="fixed bottom-0 left-0 right-0 z-50 w-full pointer-events-none">
     <div
-      class="dock-container pointer-events-auto h-16 px-2 w-full flex items-center justify-around rounded-[1.75rem] border border-neutral-200/80 bg-white/90 shadow-[0_-8px_30px_rgba(0,0,0,0.08)] backdrop-blur-xl"
+      class="dock-container pointer-events-auto h-16 px-2 pb-[env(safe-area-inset-bottom)] w-full max-w-md mx-auto flex items-center justify-around rounded-t-[1.75rem] rounded-b-none border border-b-0 border-neutral-200/80 bg-white/90 shadow-[0_-8px_30px_rgba(0,0,0,0.08)] backdrop-blur-xl"
     >
       <!-- Dock Items mapped from navigation and actions -->
       <template v-for="(item, i) in dockItems" :key="i">
