@@ -13,6 +13,7 @@
     <ReloadPrompt />
     <InstallPrompt />
     <ToastContainer />
+    <ConfirmModal />
   </div>
 </template>
 
@@ -25,6 +26,7 @@ import MobileDock from '@/components/MobileDock.vue'
 import ReloadPrompt from '@/components/ReloadPrompt.vue'
 import InstallPrompt from '@/components/InstallPrompt.vue'
 import ToastContainer from '@/components/ToastContainer.vue'
+import ConfirmModal from '@/components/ConfirmModal.vue'
 
 const router = useRouter()
 const session = ref(null)

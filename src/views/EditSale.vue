@@ -332,10 +332,12 @@ import { ref, reactive, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { supabase } from '@/lib/supabase'
 import { useToast } from '@/composables/useToast'
+import { useConfirm } from '@/composables/useConfirm'
 
 const route = useRoute()
 const router = useRouter()
 const toast = useToast()
+const { confirm } = useConfirm()
 
 const pageLoading = ref(true)
 const loadError = ref(null)
@@ -390,10 +392,15 @@ function addItem() {
   })
 }
 
-function removeItem(index) {
+async function removeItem(index) {
   const item = items.value[index]
   if (item.id) {
-    const ok = window.confirm(`Remove "${item.item_name}" from this bill? Its linked payments will also be deleted.`)
+    const ok = await confirm({
+      title: 'Remove Item',
+      message: `Remove "${item.item_name}" from this bill? Its linked payments will also be deleted.`,
+      confirmText: 'Remove',
+      cancelText: 'Cancel'
+    })
     if (!ok) return
     removedSaleIds.value.push(item.id)
     payments.value = payments.value.filter(p => p.sale_id !== item.id)
@@ -401,9 +408,14 @@ function removeItem(index) {
   items.value.splice(index, 1)
 }
 
-function removePayment(index) {
+async function removePayment(index) {
   const pay = payments.value[index]
-  const ok = window.confirm(`Delete this ₹${pay.amount_paid} payment entry?`)
+  const ok = await confirm({
+    title: 'Delete Payment Entry',
+    message: `Delete this ₹${pay.amount_paid} payment entry?`,
+    confirmText: 'Delete',
+    cancelText: 'Cancel'
+  })
   if (!ok) return
   if (pay.id) removedPaymentIds.value.push(pay.id)
   payments.value.splice(index, 1)

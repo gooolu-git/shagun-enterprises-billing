@@ -267,8 +267,10 @@ import { supabase } from '@/lib/supabase'
 import { Style, Avatar } from '@dicebear/core'
 import avataaars from '@dicebear/styles/avataaars.json' with { type: 'json' }
 import { useToast } from '@/composables/useToast'
+import { useConfirm } from '@/composables/useConfirm'
 
 const toast = useToast()
+const { confirm } = useConfirm()
 
 const style = new Style(avataaars)
 const activeMode = ref('all') // 'all' | 'date'
@@ -336,9 +338,12 @@ async function fetchCustomers() {
 }
 
 async function deleteCustomerData(customer) {
-  const confirmed = window.confirm(
-    `Are you sure you want to delete "${customer.name}" and ALL associated sales and payment data?`
-  )
+  const confirmed = await confirm({
+    title: 'Delete Customer & Bills',
+    message: `Are you sure you want to delete "${customer.name}" and ALL associated sales and payment data?`,
+    confirmText: 'Delete',
+    cancelText: 'Cancel'
+  })
   if (!confirmed) return
 
   deletingId.value = customer.id
